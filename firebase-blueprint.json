@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "PublishedApp": {
+      "title": "PublishedApp",
+      "description": "A multi-device application published in the Zyntrova storefront by the owner.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Application display title."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Short single-line summary."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "Full application description and feature overview."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Productivity",
+            "Entertainment",
+            "Utilities",
+            "Games",
+            "Developer",
+            "Media & TV"
+          ],
+          "description": "Storefront category."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9._\\-]+$",
+          "description": "Semantic or build version."
+        },
+        "sizeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Human-readable package size."
+        },
+        "developer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Publisher or studio name."
+        },
+        "iconUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40000,
+          "description": "URL, asset path, or compressed square data URL for the app icon."
+        },
+        "accentColor": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^#[0-9a-fA-F]{3,8}$",
+          "description": "Hex accent color."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Visibility status in storefront."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether highlighted in featured showcase."
+        },
+        "supportedDevices": {
+          "type": "array",
+          "description": "List of supported device keys (max 6)."
+        },
+        "primaryDownloadUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Fallback universal download or web install URL."
+        },
+        "androidUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Android APK or store URL."
+        },
+        "iosUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "iPhone / iPad IPA or web install URL."
+        },
+        "macosUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "MacBook / macOS DMG or universal URL."
+        },
+        "windowsUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Windows EXE / MSIX installer URL."
+        },
+        "tvUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Smart TV / Android TV package URL."
+        },
+        "webUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Instant browser / PWA launch URL."
+        },
+        "releaseNotes": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Changelog or installation instructions."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Creator Firebase UID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "tagline",
+        "description",
+        "category",
+        "version",
+        "sizeLabel",
+        "developer",
+        "iconUrl",
+        "accentColor",
+        "status",
+        "featured",
+        "supportedDevices",
+        "primaryDownloadUrl",
+        "androidUrl",
+        "iosUrl",
+        "macosUrl",
+        "windowsUrl",
+        "tvUrl",
+        "webUrl",
+        "releaseNotes",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppReview": {
+      "title": "AppReview",
+      "description": "Public verified user rating and review for a published application (no PII stored).",
+      "type": "object",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "rating": {
+          "type": "integer",
+          "description": "1 to 5 stars."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["android", "ios", "macos", "windows", "tv", "web"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "appId",
+        "userId",
+        "authorName",
+        "rating",
+        "comment",
+        "deviceType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StorefrontSettings": {
+      "title": "StorefrontSettings",
+      "description": "Owner-controlled storefront announcement and hero customization.",
+      "type": "object",
+      "properties": {
+        "announcement": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["announcement", "ownerId", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit admin capability marker keyed by UID.",
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": ["active"]
+    }
+  },
+  "firestore": {
+    "/apps/{appId}": {
+      "schema": { "$ref": "#/entities/PublishedApp" },
+      "description": "Published and draft apps managed exclusively by the verified owner."
+    },
+    "/apps/{appId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/AppReview" },
+      "description": "User reviews attached to a published application."
+    },
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StorefrontSettings" },
+      "description": "Global storefront settings writable exclusively by the owner."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role registry (read-only from client)."
+    }
+  }
+}

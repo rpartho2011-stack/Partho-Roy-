@@ -1,0 +1,18 @@
+{
+  "name": "Zyntrova – Universal App Store",
+  "short_name": "Zyntrova",
+  "description": "Universal multi-device app vault for Android, iPhone, iPad, MacBook, Windows, and Smart TV.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090D16",
+  "theme_color": "#2563EB",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/src/assets/images/app_icon_chrono_tv_1797586444184.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

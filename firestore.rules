@@ -1,0 +1,215 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'rpartho770@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidCategory(cat) {
+      return cat in ['Productivity', 'Entertainment', 'Utilities', 'Games', 'Developer', 'Media & TV'];
+    }
+
+    function isValidDeviceList(devices) {
+      return devices is list &&
+        devices.size() >= 1 &&
+        devices.size() <= 6 &&
+        devices[0] is string &&
+        devices.hasOnly(['android', 'ios', 'macos', 'windows', 'tv', 'web']);
+    }
+
+    function isValidPublishedApp(data) {
+      return data.keys().hasAll([
+          'name', 'tagline', 'description', 'category', 'version',
+          'sizeLabel', 'developer', 'iconUrl', 'accentColor', 'status',
+          'featured', 'supportedDevices', 'primaryDownloadUrl',
+          'androidUrl', 'iosUrl', 'macosUrl', 'windowsUrl', 'tvUrl', 'webUrl',
+          'releaseNotes', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'tagline', 'description', 'category', 'version',
+          'sizeLabel', 'developer', 'iconUrl', 'accentColor', 'status',
+          'featured', 'supportedDevices', 'primaryDownloadUrl',
+          'androidUrl', 'iosUrl', 'macosUrl', 'windowsUrl', 'tvUrl', 'webUrl',
+          'releaseNotes', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 140 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 4000 &&
+        data.category is string && isValidCategory(data.category) &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 24 && data.version.matches('^[a-zA-Z0-9._\\-]+$') &&
+        data.sizeLabel is string && data.sizeLabel.size() >= 1 && data.sizeLabel.size() <= 24 &&
+        data.developer is string && data.developer.size() >= 1 && data.developer.size() <= 80 &&
+        data.iconUrl is string && data.iconUrl.size() >= 1 && data.iconUrl.size() <= 40000 &&
+        data.accentColor is string && data.accentColor.size() >= 4 && data.accentColor.size() <= 24 && data.accentColor.matches('^#[0-9a-fA-F]{3,8}$') &&
+        data.status in ['published', 'draft'] &&
+        data.featured is bool &&
+        isValidDeviceList(data.supportedDevices) &&
+        data.primaryDownloadUrl is string && data.primaryDownloadUrl.size() <= 1000 &&
+        data.androidUrl is string && data.androidUrl.size() <= 1000 &&
+        data.iosUrl is string && data.iosUrl.size() <= 1000 &&
+        data.macosUrl is string && data.macosUrl.size() <= 1000 &&
+        data.windowsUrl is string && data.windowsUrl.size() <= 1000 &&
+        data.tvUrl is string && data.tvUrl.size() <= 1000 &&
+        data.webUrl is string && data.webUrl.size() <= 1000 &&
+        data.releaseNotes is string && data.releaseNotes.size() <= 1500 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppReview(data, appId) {
+      return data.keys().hasAll([
+          'appId', 'userId', 'authorName', 'rating', 'comment', 'deviceType', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'appId', 'userId', 'authorName', 'rating', 'comment', 'deviceType', 'createdAt', 'updatedAt'
+        ]) &&
+        data.appId is string && data.appId == appId &&
+        data.userId is string && data.userId == request.auth.uid && isValidId(data.userId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 500 &&
+        data.deviceType in ['android', 'ios', 'macos', 'windows', 'tv', 'web'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStorefrontSettings(data) {
+      return data.keys().hasAll(['announcement', 'ownerId', 'updatedAt']) &&
+        data.keys().hasOnly(['announcement', 'ownerId', 'updatedAt']) &&
+        data.announcement is string && data.announcement.size() <= 200 &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'storefront';
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'storefront' &&
+        isValidStorefrontSettings(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(settingId) &&
+        settingId == 'storefront' &&
+        isValidStorefrontSettings(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['announcement', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /apps/{appId} {
+      allow get: if isValidId(appId) && (
+        (resource != null && existing().status == 'published') || isAdmin()
+      );
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(appId) &&
+        isValidPublishedApp(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(appId) &&
+        isValidPublishedApp(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'tagline', 'description', 'category', 'version',
+          'sizeLabel', 'developer', 'iconUrl', 'accentColor', 'status',
+          'featured', 'supportedDevices', 'primaryDownloadUrl',
+          'androidUrl', 'iosUrl', 'macosUrl', 'windowsUrl', 'tvUrl', 'webUrl',
+          'releaseNotes', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(appId);
+
+      match /reviews/{reviewId} {
+        allow get: if isValidId(appId) && isValidId(reviewId) &&
+          get(/databases/$(database)/documents/apps/$(appId)).data.status == 'published';
+        allow list: if get(/databases/$(database)/documents/apps/$(appId)).data.status == 'published' || isAdmin();
+
+        allow create: if isVerifiedUser() &&
+          isValidId(appId) &&
+          isValidId(reviewId) &&
+          isValidAppReview(incoming(), appId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          get(/databases/$(database)/documents/apps/$(appId)).data.status == 'published';
+
+        allow update: if isVerifiedUser() &&
+          isValidId(appId) &&
+          isValidId(reviewId) &&
+          isValidAppReview(incoming(), appId) &&
+          (
+            isAdmin() ||
+            (
+              existing().userId == request.auth.uid &&
+              incoming().userId == existing().userId &&
+              incoming().appId == existing().appId &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['authorName', 'rating', 'comment', 'deviceType', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(appId) &&
+          isValidId(reviewId) &&
+          (isAdmin() || existing().userId == request.auth.uid);
+      }
+    }
+  }
+}

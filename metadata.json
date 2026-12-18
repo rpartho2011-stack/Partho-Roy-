@@ -1,0 +1,6 @@
+{
+  "name": "Zyntrova",
+  "description": "Zyntrova Universal App Store — Discover, download, and install apps on Android, iPhone, iPad, MacBook, Windows, and Smart TV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
